@@ -186,6 +186,12 @@ sign_app() {
         codesign --force --sign "$SIGN_IDENTITY" --timestamp=none --entitlements "TelegramShare/TelegramShare.entitlements" "$APP/Contents/PlugIns/TelegramShare.appex"
     fi
 
+    if [ -d "$APP/Contents/Helpers" ]; then
+        find "$APP/Contents/Helpers" -type f -perm -111 | while IFS= read -r helper; do
+            codesign --force --sign "$SIGN_IDENTITY" --timestamp=none "$helper"
+        done
+    fi
+
     codesign --force --sign "$SIGN_IDENTITY" --timestamp=none --entitlements "Telegram-Mac/Telegram-Mac.entitlements" "$APP"
     codesign --verify --deep --strict "$APP"
 }
